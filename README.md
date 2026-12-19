@@ -48,8 +48,9 @@ Based on [Bluefin DX](https://projectbluefin.io) — the developer variant of Bl
   The base image is rebuilt on its own cadence and can lag Fedora, while the DMS
   COPRs always build against current Fedora. Because RPM dependencies only track
   whole symbol-version sets, a Qt mismatch installs cleanly and then fails at
-  runtime — quickshell won't start, so the greeter never appears and the machine
-  boots to a black screen. The build now also smoke-tests `quickshell --version`
+  runtime — the Qt runtime won't load, so the greeter never appears and the machine
+  boots to a black screen. The build now also smoke-tests `dms qs --version`
+  (DMS 2.2 replaced the `quickshell` binary with the `dux-qt-runtime` library)
   and fails rather than shipping an image that cannot reach a desktop.
 - **Greeter home**: `xdg-desktop-portal` is masked under `/var/lib/greeter`, the
   home `dms-greeter`'s own `sysusers.d` declares, instead of `/var/lib/greetd`
@@ -66,7 +67,7 @@ Based on [Bluefin DX](https://projectbluefin.io) — the developer variant of Bl
   `fonts.Brewfile`, which silently replaced Bluefin's 11-font list (also used by
   `ujust devmode`) with 4 fonts
 
-*Last updated: 2026-11-07*
+*Last updated: 2026-12-19*
 
 ---
 
