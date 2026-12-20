@@ -57,17 +57,17 @@ echo "::endgroup::"
 echo "::group:: Install DMS (Dux Modular Shell)"
 
 # The base image lags Fedora updates (bluefin-dx is rebuilt on its own cadence),
-# but the DMS COPRs build against *current* Fedora. quickshell links Qt
+# but the DMS COPRs build against *current* Fedora. dux-qt-runtime links Qt
 # private-API symbols, and qt6-qtbase 6.11.2 promoted
 # QUntypedPropertyBinding(QPropertyBindingPrivate*) from @Qt_6.11_PRIVATE_API to
 # the public @Qt_6 set. RPM dependencies only track whole symbol-version sets,
-# so the mismatch installs cleanly and fails at runtime: quickshell exits 127,
+# so the mismatch installs cleanly and fails at runtime: the shell exits 127,
 # the greeter UI never starts, niri quits, greetd hits its restart limit, and
 # the machine boots to a black screen. Keep Qt aligned with the COPRs.
 dnf5 -y upgrade 'qt6-*'
 
 # DankMaterialShell became Dux Modular Shell (DMS 2.0) and moved from the
-# AvengeMedia COPRs to Dux Labs. dms lives in duxlabs/dms; quickshell, the
+# AvengeMedia COPRs to Dux Labs. dms lives in duxlabs/dms; dux-qt-runtime, the
 # greeter, dux-files, dux-gop and ghostty live in duxlabs/dux-repo (added
 # automatically as a coprdep when enabling duxlabs/dms).
 # Disable the main repo after enable; reference both sections explicitly on install.
@@ -90,14 +90,16 @@ dnf5 -y install \
 
 dnf5 remove -y alacritty
 
-# Gate the build on quickshell actually starting. A Qt ABI mismatch is invisible
-# to dnf5 -- it resolves and installs fine, then the desktop never comes up.
-if ! qs_version=$(quickshell --version 2>&1); then
-  echo "ERROR: quickshell cannot start -- Qt ABI mismatch:" >&2
+# Gate the build on the Qt runtime actually loading. A Qt ABI mismatch is
+# invisible to dnf5 -- it resolves and installs fine, then the desktop never
+# comes up. DMS 2.2 replaced the quickshell binary with dux-qt-runtime, a
+# Quickshell fork shipped only as a library; `dms qs` is its qs-style entry point.
+if ! qs_version=$(dms qs --version 2>&1); then
+  echo "ERROR: dux-qt-runtime cannot start -- Qt ABI mismatch:" >&2
   echo "$qs_version" >&2
   exit 1
 fi
-echo "quickshell smoke test passed: $qs_version"
+echo "dux-qt-runtime smoke test passed: $qs_version"
 
 echo "DMS installed"
 echo "::endgroup::"
