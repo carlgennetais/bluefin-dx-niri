@@ -109,6 +109,10 @@ Confirm with the user before deviating.
 - `main` builds and pushes `:stable`; PRs build without pushing
 - `renovate.yml` needs `RENOVATE_REPOSITORIES` set or it finds no repository and
   silently does nothing
+- The base image is deliberately not pinned to a digest: the daily build follows
+  `:latest`. Do not re-pin it; Bluefin deletes images older than 90 days
+- `keepalive.yml` stops GitHub from disabling the scheduled workflows after 60
+  days without repository activity. Add any new scheduled workflow to its list
 - Image signing activates automatically once `SIGNING_SECRET` exists; without it
   the signing steps are skipped, not failed
 

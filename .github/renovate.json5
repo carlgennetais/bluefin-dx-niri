@@ -12,12 +12,10 @@
       "matchUpdateTypes": ["pin", "pinDigest"]
     },
     {
-      "description": "Auto-merge base image digest updates and let the build workflow verify them",
-      "automerge": true,
+      "description": "The base image follows :latest on purpose; do not pin it again",
       "matchManagers": ["dockerfile"],
-      "matchUpdateTypes": ["digest"],
       "matchFileNames": ["Containerfile"],
-      "labels": ["renovate", "automerge"],
+      "pinDigests": false,
     },
     {
       "enabled": false,

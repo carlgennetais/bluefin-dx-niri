@@ -52,6 +52,10 @@ Based on [Bluefin DX](https://projectbluefin.io) — the developer variant of Bl
   boots to a black screen. The build now also smoke-tests `dms qs --version`
   (DMS 2.2 replaced the `quickshell` binary with the `dux-qt-runtime` library)
   and fails rather than shipping an image that cannot reach a desktop.
+- **Follows Bluefin automatically**: the daily build starts from the current
+  `bluefin-dx:latest` instead of a pinned version, so Bluefin updates, including
+  new Fedora releases, arrive without a manual change. If a build fails, nothing
+  is published and the previous image stays available
 - **Greeter home**: `xdg-desktop-portal` is masked under `/var/lib/greeter`, the
   home `dms-greeter`'s own `sysusers.d` declares, instead of `/var/lib/greetd`
   (which belongs to the greetd daemon user and is reset by greetd's own
@@ -67,7 +71,7 @@ Based on [Bluefin DX](https://projectbluefin.io) — the developer variant of Bl
   `fonts.Brewfile`, which silently replaced Bluefin's 11-font list (also used by
   `ujust devmode`) with 4 fonts
 
-*Last updated: 2026-12-19*
+*Last updated: 2026-12-31*
 
 ---
 
@@ -118,8 +122,9 @@ shellcheck -x build_files/*.sh
 
 - `build.yml` — builds and pushes `:stable` on every push to `main`, daily at 10:05 UTC, and validates pull requests. Includes rpm-ostree rechunking for smaller update deltas.
 - `build-disk.yml` — manual (`workflow_dispatch`) qcow2 / ISO builds, optionally uploaded to S3.
-- `renovate.yml` — self-hosted Renovate every 6h: pins and updates the base image digest and GitHub Action SHAs.
+- `renovate.yml` — self-hosted Renovate every 6h: looks for GitHub Action updates, but needs a token with workflow permission to submit them. The base image is not pinned, so it needs no Renovate update.
 - `validate-shellcheck.yml` — shellcheck on `build_files/` in pull requests.
+- `keepalive.yml` — weekly, re-enables the scheduled workflows so GitHub does not disable them after 60 days without repository activity.
 - `clean.yml` — prunes GHCR images older than 90 days.
 
 Published tags: `stable`, `stable-YYYYMMDD`, `YYYYMMDD`, plus `-<git sha>` variants.
