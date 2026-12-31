@@ -4,8 +4,9 @@ COPY build_files /
 COPY system_files /system_files
 
 # Base Image - Bluefin DX (developer variant)
-# Renovate keeps the digest pin up to date.
-FROM ghcr.io/ublue-os/bluefin-dx:latest@sha256:df4f9c85c34f373b72d81227d83777bf141fbc39d9ae438e72fd406bccdac31a
+# Deliberately not pinned to a digest: the daily build follows :latest, and
+# Bluefin deletes images older than 90 days, so a stale pin breaks the build.
+FROM ghcr.io/ublue-os/bluefin-dx:latest
 ## Other possible base images include:
 # FROM ghcr.io/ublue-os/bluefin-dx:stable
 # FROM ghcr.io/ublue-os/bluefin:latest
